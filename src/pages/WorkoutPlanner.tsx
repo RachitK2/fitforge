@@ -22,21 +22,25 @@ export default function WorkoutPlanner() {
   const custom = useStore((s) => s.customExercises);
   const toast = useStore((s) => s.addToast);
 
+  // Generate workouts only when a profile exists.
   useEffect(() => {
-    if (profile && workouts.length === 0) {
-      setWorkouts(generateWorkouts(profile));
-    }
+    if (!profile || workouts.length > 0) return;
+
+    setWorkouts(generateWorkouts(profile!));
   }, [profile, workouts.length, setWorkouts]);
 
+  // Prevent the planner from rendering without a profile.
   if (!profile) {
     return (
       <div className="rounded-2xl border bg-white p-6 dark:border-slate-800 dark:bg-slate-950">
         <h1 className="mb-4 text-2xl font-extrabold">
           Workout Planner
         </h1>
+
         <p className="mb-4 text-sm text-slate-500">
           Create a profile before generating your training split.
         </p>
+
         <a
           href="/"
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white"
@@ -47,9 +51,6 @@ export default function WorkoutPlanner() {
     );
   }
 
-  // TypeScript-safe profile reference after the null check.
-  const activeProfile = profile;
-
   const active = workouts.filter(
     (w) => w.exercises.length > 0
   ).length;
@@ -59,7 +60,7 @@ export default function WorkoutPlanner() {
   ).length;
 
   function regenerate() {
-    setWorkouts(generateWorkouts(activeProfile));
+    setWorkouts(generateWorkouts(profile!));
     toast('Weekly workout split regenerated.', 'success');
   }
 
@@ -70,9 +71,11 @@ export default function WorkoutPlanner() {
           <p className="text-sm text-slate-500">
             Training workspace
           </p>
+
           <h1 className="text-3xl font-extrabold">
             Workout Planner
           </h1>
+
           <p className="mt-1 text-sm text-slate-500">
             A weekly split based on your goal, experience and equipment.
           </p>
@@ -134,6 +137,7 @@ export default function WorkoutPlanner() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
                   {day.day}
                 </p>
+
                 <h2 className="mt-1 text-xl font-extrabold">
                   {day.focus}
                 </h2>
@@ -165,6 +169,7 @@ export default function WorkoutPlanner() {
               <p className="text-xs font-bold uppercase text-slate-400">
                 Warm-up
               </p>
+
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                 {day.warmup.join(' · ')}
               </p>
@@ -181,6 +186,7 @@ export default function WorkoutPlanner() {
                       <p className="text-sm font-semibold">
                         {exercise.name}
                       </p>
+
                       <p className="text-xs text-slate-400">
                         {exercise.muscle} · {exercise.sets} ×{' '}
                         {exercise.reps} · {exercise.rest}s rest
@@ -194,7 +200,7 @@ export default function WorkoutPlanner() {
                           ...d,
                           exercises: d.exercises.map((x, j) =>
                             j === i
-                              ? swapWorkoutExercise(x, activeProfile)
+                              ? swapWorkoutExercise(x, profile!)
                               : x
                           ),
                         }))
@@ -258,6 +264,7 @@ export default function WorkoutPlanner() {
               <p className="text-xs font-bold uppercase text-slate-400">
                 Cardio suggestion
               </p>
+
               <p className="mt-1 text-sm">
                 {day.cardio} · approximately {day.cardioCalories} kcal
               </p>
@@ -267,6 +274,7 @@ export default function WorkoutPlanner() {
               <p className="text-xs font-bold uppercase text-slate-400">
                 Cool-down
               </p>
+
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                 {day.cooldown.join(' · ')}
               </p>
