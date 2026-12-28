@@ -35,7 +35,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!key) return res.status(503).json({ error: 'AI is not configured' });
   const body = req.body ?? {};
   const { mealType, target, diet, allergies = [], userText = '', avoidRecipes = [] } = body;
-  if (!allowedMeals.has(mealType) || !target || !Number.isFinite(target.calories) || target.calories < 80 || target.calories > 2000 || !['veg', 'non-veg', 'vegan', 'eggetarian'].includes(diet) || !Array.isArray(allergies) || !allergies.every((x: string) => Object.hasOwn(allergenTerms, x))) return res.status(400).json({ error: 'Invalid request' });
+  if (!allowedMeals.has(mealType) || !target || !Number.isFinite(target.calories) || target.calories < 80 || target.calories > 2000 || !['veg', 'non-veg', 'vegan', 'eggetarian'].includes(diet) || !Array.isArray(allergies) || !allergies.every((x: string) => Object.prototype.hasOwnProperty.call(allergenTerms, x))) return res.status(400).json({ error: 'Invalid request' });
   const safeBody = { mealType, target, diet, allergies, userText: String(userText).slice(0, 400), avoidRecipes: Array.isArray(avoidRecipes) ? avoidRecipes.slice(0, 40) : [] };
   const hash = JSON.stringify(safeBody);
   const cached = cache.get(hash);
